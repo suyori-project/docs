@@ -10,12 +10,10 @@ Anime, TV shows, and movies are maintained as three distinct domains:
 - **Shows** cover non-anime series using standard season and episode ordering.
 - **Movies** cover standalone non-anime films.
 
-## What Is Available Today
+## Components
 
-Suyori is currently in early development:
+- **Server & Tooling**: [`core`](https://github.com/suyori-project/core), [`cli`](https://github.com/suyori-project/cli), [`ops-ui`](https://github.com/suyori-project/ops-ui) (read-only diagnostics), [`plugin-runner`](https://github.com/suyori-project/plugin-runner), [`operator`](https://github.com/suyori-project/operator) (Kubernetes CRDs), and [`deploy`](https://github.com/suyori-project/deploy) (Compose, Kustomize, Helm, and release BOMs).
+- **Clients**: [`client-web`](https://github.com/suyori-project/client-web) (browser), [`client-desktop`](https://github.com/suyori-project/client-desktop) (Linux Wayland and Windows with GPU-composited `libmpv`), and [`client-android`](https://github.com/suyori-project/client-android) (Android and Android TV).
+- **Optional Extensions**: [`worker-ffmpeg`](https://github.com/suyori-project/worker-ffmpeg) for remuxing and hardware-accelerated transcoding, stateless [`bridge-jellyfin`](https://github.com/suyori-project/bridge-jellyfin) and [`bridge-webdav`](https://github.com/suyori-project/bridge-webdav) adapters, and 21 official public plugins across identity, libraries, metadata, ID mapping, indexers, release rules, sources, storage, subtitles, skip segments, webhooks, and presence.
 
-- Published now: v1 wire contracts and configuration schemas in [`suyori-project/contracts`](https://github.com/suyori-project/contracts) and design documentation in this repository.
-- In progress: the core server, initial plugins, browser client, and standalone diagnostics dashboard.
-- Planned next: native desktop and Android clients, Watch Together, optional hardware-accelerated transcoding workers, a Kubernetes operator, and third-party player bridges.
-
-If you plan to deploy Suyori once releases begin, continue to [Configuration & Deployment](./operators/configuration.md). If you want to build plugins or clients, start with [Architecture Overview](./developers/architecture.md).
+If you are deploying Suyori, continue to [Configuration & Deployment](./operators/configuration.md). If you want to build plugins or clients, start with [Architecture Overview](./developers/architecture.md) or [Writing Plugins](./developers/plugins.md).

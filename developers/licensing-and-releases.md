@@ -4,7 +4,7 @@
 
 | Component | License |
 |---|---|
-| `contracts`, official `sdk-*`, `client-core`, `docs` | `MIT OR Apache-2.0` |
+| `contracts`, official `sdk-*` (`sdk-rust`, `sdk-go`, `sdk-ts`, `sdk-python`), `client-core`, `docs` | `MIT OR Apache-2.0` |
 | `core`, `client-web`, `ops-ui`, official service plugins, `worker-ffmpeg`, `bridge-*`, `plugin-runner` | `AGPL-3.0-or-later` |
 | `client-desktop`, `client-android` | `GPL-3.0-or-later` |
 | `operator`, `deploy`, `cli`, `.github` | `Apache-2.0` |
@@ -18,4 +18,5 @@
 
 - `contracts` follows SemVer; additive changes within `v1` allow the server, clients, and plugins to ship independently without lockstep releases.
 - Breaking wire or schema changes create a new major version (`v2`) checked by `buf breaking`.
-- The `deploy` repository will publish tested release compatibility matrices (BOMs) pinning known-good component versions for Helm, Kustomize, and Docker Compose upgrades.
+- [`suyori-project/deploy`](https://github.com/suyori-project/deploy) publishes and continuously validates the `bom/v1.yaml` release compatibility matrix pinning known-good revisions, licenses, and OCI container images across all public repositories.
+- Container images are built and attested through the shared [`reusable-oci-image.yml`](https://github.com/suyori-project/.github/blob/main/.github/workflows/reusable-oci-image.yml) workflow in `suyori-project/.github`.
