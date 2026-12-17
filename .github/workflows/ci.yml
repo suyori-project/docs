@@ -1,0 +1,11 @@
+name: Docs CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  hygiene:
+    uses: suyori-project/.github/.github/workflows/reusable-public-hygiene.yml@main
