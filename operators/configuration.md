@@ -1,21 +1,19 @@
 # Configuration & Deployment
 
-*Design specification — core server implementation in progress.*
-
 Suyori is configured exclusively through versioned YAML files validated against the JSON Schemas in [`suyori-project/contracts/schemas/v1`](https://github.com/suyori-project/contracts/tree/main/schemas/v1). There is no web admin configuration panel, and operational settings are not stored in the database.
 
 ## Configuration Basics
 
-- Provide a main `config.yaml` (and optional modular files) mounted into the server container.
+- Provide a main `config.yaml` (and optional catalog, SmartView, and shelf files) mounted into the server container.
 - Supply credentials through mounted secret files (`file:///run/secrets/...`) rather than inline values.
-- Invalid configuration changes are rejected before taking effect, keeping the previous valid configuration active on reload.
-- On Kubernetes, an optional operator will reconcile Custom Resource Definitions into the same canonical schema.
+- Validate configurations before rollout using [`suyori validate`](https://github.com/suyori-project/cli).
+- On Kubernetes, deploy via Kustomize or Helm from [`suyori-project/deploy`](https://github.com/suyori-project/deploy), or use [`suyori-project/operator`](https://github.com/suyori-project/operator) to reconcile `SuyoriInstance`, `SuyoriPlugin`, `SuyoriSmartView`, and `SuyoriShelfLayout` CRDs into the same canonical schemas.
 
-See [`config.example.yaml`](https://github.com/suyori-project/contracts/blob/main/examples/v1/config.example.yaml) for a complete validated example.
+See [`config.example.yaml`](https://github.com/suyori-project/contracts/blob/main/examples/v1/config.example.yaml) for a validated example.
 
 ## Infrastructure Backends
 
-PostgreSQL is the only required external datastore for both single-instance and multi-replica deployments.
+PostgreSQL is the only required external datastore for both single-instance and multi-replica HA deployments. Optional Valkey/Redis and NATS adapters are available for high-throughput scale-out deployments.
 
 | Capability | Single-instance default | Multi-replica HA default | Optional backends |
 |---|---|---|---|
@@ -29,6 +27,6 @@ When `server.ha_mode` is enabled, startup rejects incompatible single-node backe
 
 ## Diagnostics & Backups
 
-- Operational metrics and read-only diagnostics (`OpsService`) can bind to a separate internal management port (`server.ops_listen`) consumed by the standalone `ops-ui` dashboard or Prometheus.
+- Operational metrics and read-only diagnostics (`OpsService`) bind to a separate internal management port (`server.ops_listen`) consumed by the standalone [`ops-ui`](https://github.com/suyori-project/ops-ui) dashboard, [`cli`](https://github.com/suyori-project/cli), or Prometheus.
 - All durable user and library data lives in PostgreSQL for standard `pg_dump` or point-in-time recovery backups.
-- Portable profile and instance exports use a versioned `.tar.zst` archive of checksummed NDJSON streams (excluding credentials by default); see [`export-manifest.schema.json`](https://github.com/suyori-project/contracts/blob/main/schemas/v1/export-manifest.schema.json).
+- Portable profile and instance exports use a versioned `.tar.zst` archive of SHA-256 checksummed NDJSON streams (excluding credentials) verifiable with `suyori verify-export`; see [`export-manifest.schema.json`](https://github.com/suyori-project/contracts/blob/main/schemas/v1/export-manifest.schema.json).
