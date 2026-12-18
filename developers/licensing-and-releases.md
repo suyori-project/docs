@@ -16,7 +16,6 @@
 
 ## Cross-Repository Release Coordination
 
-- `contracts` follows SemVer; additive changes within `v1` allow the server, clients, and plugins to ship independently without lockstep releases.
-- Breaking wire or schema changes create a new major version (`v2`) checked by `buf breaking`.
-- [`suyori-project/deploy`](https://github.com/suyori-project/deploy) publishes and continuously validates the `bom/v1.yaml` release compatibility matrix pinning known-good revisions, licenses, and OCI container images across all public repositories.
-- Container images are built and attested through the shared [`reusable-oci-image.yml`](https://github.com/suyori-project/.github/blob/main/.github/workflows/reusable-oci-image.yml) workflow in `suyori-project/.github`.
+- `contracts` is currently in pre-release (`0.x`) and unfrozen until Milestone 1 passes end-to-end verification. Once `v1.0.0` is tagged, additive changes within `v1` will allow the server, clients, and plugins to ship independently, and breaking changes will require a new major version (`v2`) enforced by `buf breaking`.
+- [`suyori-project/deploy`](https://github.com/suyori-project/deploy) maintains the `bom/v1.yaml` compatibility matrix pinning revisions, licenses, and expected image names across public repositories.
+- A reusable multi-arch OCI publishing workflow ([`reusable-oci-image.yml`](https://github.com/suyori-project/.github/blob/main/.github/workflows/reusable-oci-image.yml)) exists in `suyori-project/.github`; automated image publishing and attestation will be wired once Milestone 1 container builds and integration tests pass.
