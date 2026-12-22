@@ -1,0 +1,678 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.suyori.io/design/v1/tokens.schema.json",
+  "title": "Suyori Shared Design Tokens",
+  "description": "Machine-readable Dark Cinema design tokens shared by Suyori Web, Desktop (GPUI), and Android/TV (Compose Material 3) clients.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schemaVersion",
+    "theme",
+    "colors",
+    "elevation",
+    "typography",
+    "spacingPx",
+    "radiiPx",
+    "media",
+    "icons",
+    "layout",
+    "motion",
+    "platforms"
+  ],
+  "$defs": {
+    "hexColor": {
+      "type": "string",
+      "pattern": "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
+      "description": "6-digit RGB (#RRGGBB) or 8-digit RGBA (#RRGGBBAA) hex color."
+    },
+    "hexColorOpaque": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$",
+      "description": "Opaque 6-digit RGB (#RRGGBB) hex color."
+    },
+    "badgeColorSet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bg", "fg", "border"],
+      "properties": {
+        "bg": { "$ref": "#/$defs/hexColor" },
+        "fg": { "$ref": "#/$defs/hexColorOpaque" },
+        "border": { "$ref": "#/$defs/hexColor" }
+      }
+    },
+    "scrimStop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["offset", "color"],
+      "properties": {
+        "offset": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "color": { "$ref": "#/$defs/hexColor" }
+      }
+    },
+    "scrimSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["direction", "css", "stops"],
+      "properties": {
+        "direction": {
+          "type": "string",
+          "enum": ["to-bottom", "to-top", "to-right", "to-left", "solid"]
+        },
+        "css": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stops": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/$defs/scrimStop" }
+        }
+      }
+    },
+    "typeStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sizePx", "lineHeight", "weight", "letterSpacingEm"],
+      "properties": {
+        "sizePx": {
+          "type": "number",
+          "minimum": 10,
+          "maximum": 72
+        },
+        "lineHeight": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "weight": {
+          "type": "integer",
+          "enum": [400, 500, 600, 700]
+        },
+        "letterSpacingEm": {
+          "type": "number",
+          "minimum": -0.1,
+          "maximum": 0.2
+        }
+      }
+    },
+    "radiusTokenRef": {
+      "type": "string",
+      "enum": ["none", "xs", "sm", "md", "lg", "xl", "full"]
+    },
+    "viewportSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["widthPx", "heightPx"],
+      "properties": {
+        "widthPx": {
+          "type": "integer",
+          "minimum": 320
+        },
+        "heightPx": {
+          "type": "integer",
+          "minimum": 480
+        }
+      }
+    },
+    "tokenPath": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9]+(\\.[a-zA-Z0-9]+)+$"
+    }
+  },
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "./tokens.schema.json"
+    },
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "theme": {
+      "type": "string",
+      "const": "dark-cinema"
+    },
+    "colors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canvas",
+        "surface",
+        "border",
+        "text",
+        "action",
+        "brand",
+        "focus",
+        "status",
+        "player",
+        "badges"
+      ],
+      "properties": {
+        "canvas": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["base", "subtle"],
+          "properties": {
+            "base": { "$ref": "#/$defs/hexColorOpaque" },
+            "subtle": { "$ref": "#/$defs/hexColorOpaque" }
+          }
+        },
+        "surface": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "elevated",
+            "overlay",
+            "interactive",
+            "interactiveHover",
+            "frosted",
+            "artworkFallback"
+          ],
+          "properties": {
+            "elevated": { "$ref": "#/$defs/hexColorOpaque" },
+            "overlay": { "$ref": "#/$defs/hexColorOpaque" },
+            "interactive": { "$ref": "#/$defs/hexColorOpaque" },
+            "interactiveHover": { "$ref": "#/$defs/hexColorOpaque" },
+            "frosted": { "$ref": "#/$defs/hexColor" },
+            "artworkFallback": { "$ref": "#/$defs/hexColorOpaque" }
+          }
+        },
+        "border": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["subtle", "default", "strong"],
+          "properties": {
+            "subtle": { "$ref": "#/$defs/hexColor" },
+            "default": { "$ref": "#/$defs/hexColor" },
+            "strong": { "$ref": "#/$defs/hexColor" }
+          }
+        },
+        "text": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["primary", "secondary", "tertiary", "disabled", "inverse"],
+          "properties": {
+            "primary": { "$ref": "#/$defs/hexColorOpaque" },
+            "secondary": { "$ref": "#/$defs/hexColorOpaque" },
+            "tertiary": { "$ref": "#/$defs/hexColorOpaque" },
+            "disabled": { "$ref": "#/$defs/hexColorOpaque" },
+            "inverse": { "$ref": "#/$defs/hexColorOpaque" }
+          }
+        },
+        "action": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "primaryBg",
+            "primaryBgHover",
+            "primaryFg",
+            "secondaryBg",
+            "secondaryBgHover",
+            "secondaryFg"
+          ],
+          "properties": {
+            "primaryBg": { "$ref": "#/$defs/hexColorOpaque" },
+            "primaryBgHover": { "$ref": "#/$defs/hexColorOpaque" },
+            "primaryFg": { "$ref": "#/$defs/hexColorOpaque" },
+            "secondaryBg": { "$ref": "#/$defs/hexColor" },
+            "secondaryBgHover": { "$ref": "#/$defs/hexColor" },
+            "secondaryFg": { "$ref": "#/$defs/hexColorOpaque" }
+          }
+        },
+        "brand": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["accent", "accentHover", "accentMuted", "accentFg"],
+          "properties": {
+            "accent": { "$ref": "#/$defs/hexColorOpaque" },
+            "accentHover": { "$ref": "#/$defs/hexColorOpaque" },
+            "accentMuted": { "$ref": "#/$defs/hexColor" },
+            "accentFg": { "$ref": "#/$defs/hexColorOpaque" }
+          }
+        },
+        "focus": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ring", "ringOffset"],
+          "properties": {
+            "ring": { "$ref": "#/$defs/hexColorOpaque" },
+            "ringOffset": { "$ref": "#/$defs/hexColorOpaque" }
+          }
+        },
+        "status": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "watching",
+            "completed",
+            "planToWatch",
+            "onHold",
+            "dropped",
+            "success",
+            "warning",
+            "error",
+            "info"
+          ],
+          "properties": {
+            "watching": { "$ref": "#/$defs/hexColorOpaque" },
+            "completed": { "$ref": "#/$defs/hexColorOpaque" },
+            "planToWatch": { "$ref": "#/$defs/hexColorOpaque" },
+            "onHold": { "$ref": "#/$defs/hexColorOpaque" },
+            "dropped": { "$ref": "#/$defs/hexColorOpaque" },
+            "success": { "$ref": "#/$defs/hexColorOpaque" },
+            "warning": { "$ref": "#/$defs/hexColorOpaque" },
+            "error": { "$ref": "#/$defs/hexColorOpaque" },
+            "info": { "$ref": "#/$defs/hexColorOpaque" }
+          }
+        },
+        "player": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "progressTrack",
+            "progressBuffer",
+            "progressFill",
+            "cardProgressFill",
+            "skipSegment"
+          ],
+          "properties": {
+            "progressTrack": { "$ref": "#/$defs/hexColor" },
+            "progressBuffer": { "$ref": "#/$defs/hexColor" },
+            "progressFill": { "$ref": "#/$defs/hexColorOpaque" },
+            "cardProgressFill": { "$ref": "#/$defs/hexColorOpaque" },
+            "skipSegment": { "$ref": "#/$defs/hexColorOpaque" }
+          }
+        },
+        "badges": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "hdr",
+            "dv",
+            "cached",
+            "resolution4k",
+            "resolution1080p",
+            "ass",
+            "dualAudio",
+            "remux",
+            "filler",
+            "neutral"
+          ],
+          "properties": {
+            "hdr": { "$ref": "#/$defs/badgeColorSet" },
+            "dv": { "$ref": "#/$defs/badgeColorSet" },
+            "cached": { "$ref": "#/$defs/badgeColorSet" },
+            "resolution4k": { "$ref": "#/$defs/badgeColorSet" },
+            "resolution1080p": { "$ref": "#/$defs/badgeColorSet" },
+            "ass": { "$ref": "#/$defs/badgeColorSet" },
+            "dualAudio": { "$ref": "#/$defs/badgeColorSet" },
+            "remux": { "$ref": "#/$defs/badgeColorSet" },
+            "filler": { "$ref": "#/$defs/badgeColorSet" },
+            "neutral": { "$ref": "#/$defs/badgeColorSet" }
+          }
+        }
+      }
+    },
+    "elevation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["blur", "shadows", "scrims"],
+      "properties": {
+        "blur": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["frostedPx", "modalPx"],
+          "properties": {
+            "frostedPx": { "type": "integer", "minimum": 0, "maximum": 64 },
+            "modalPx": { "type": "integer", "minimum": 0, "maximum": 64 }
+          }
+        },
+        "shadows": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["none", "cardHover", "popover", "modal"],
+          "properties": {
+            "none": { "type": "string", "const": "none" },
+            "cardHover": { "type": "string", "minLength": 1 },
+            "popover": { "type": "string", "minLength": 1 },
+            "modal": { "type": "string", "minLength": 1 }
+          }
+        },
+        "scrims": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "heroBottom",
+            "heroLeft",
+            "cardBottom",
+            "playerTop",
+            "playerBottom",
+            "modalBackdrop"
+          ],
+          "properties": {
+            "heroBottom": { "$ref": "#/$defs/scrimSpec" },
+            "heroLeft": { "$ref": "#/$defs/scrimSpec" },
+            "cardBottom": { "$ref": "#/$defs/scrimSpec" },
+            "playerTop": { "$ref": "#/$defs/scrimSpec" },
+            "playerBottom": { "$ref": "#/$defs/scrimSpec" },
+            "modalBackdrop": { "$ref": "#/$defs/scrimSpec" }
+          }
+        }
+      }
+    },
+    "typography": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fontFamilies", "weights", "scale", "numerals"],
+      "properties": {
+        "fontFamilies": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["sans", "mono"],
+          "properties": {
+            "sans": {
+              "type": "array",
+              "minItems": 4,
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "mono": {
+              "type": "array",
+              "minItems": 2,
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "weights": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["regular", "medium", "semibold", "bold"],
+          "properties": {
+            "regular": { "type": "integer", "const": 400 },
+            "medium": { "type": "integer", "const": 500 },
+            "semibold": { "type": "integer", "const": 600 },
+            "bold": { "type": "integer", "const": 700 }
+          }
+        },
+        "scale": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["display", "title", "section", "body", "caption"],
+          "properties": {
+            "display": { "$ref": "#/$defs/typeStyle" },
+            "title": { "$ref": "#/$defs/typeStyle" },
+            "section": { "$ref": "#/$defs/typeStyle" },
+            "body": { "$ref": "#/$defs/typeStyle" },
+            "caption": { "$ref": "#/$defs/typeStyle" }
+          }
+        },
+        "numerals": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["fontVariantNumeric", "tabularContexts"],
+          "properties": {
+            "fontVariantNumeric": { "type": "string", "const": "tabular-nums" },
+            "tabularContexts": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    },
+    "spacingPx": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["0", "1", "2", "3", "4", "5", "6", "8", "10", "12", "16"],
+      "properties": {
+        "0": { "type": "integer", "const": 0 },
+        "1": { "type": "integer", "minimum": 1 },
+        "2": { "type": "integer", "minimum": 1 },
+        "3": { "type": "integer", "minimum": 1 },
+        "4": { "type": "integer", "minimum": 1 },
+        "5": { "type": "integer", "minimum": 1 },
+        "6": { "type": "integer", "minimum": 1 },
+        "8": { "type": "integer", "minimum": 1 },
+        "10": { "type": "integer", "minimum": 1 },
+        "12": { "type": "integer", "minimum": 1 },
+        "16": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "radiiPx": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["none", "xs", "sm", "md", "lg", "xl", "full"],
+      "properties": {
+        "none": { "type": "integer", "const": 0 },
+        "xs": { "type": "integer", "minimum": 1 },
+        "sm": { "type": "integer", "minimum": 1 },
+        "md": { "type": "integer", "minimum": 1 },
+        "lg": { "type": "integer", "minimum": 1 },
+        "xl": { "type": "integer", "minimum": 1 },
+        "full": { "type": "integer", "minimum": 999 }
+      }
+    },
+    "media": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["poster", "episodeStill", "heroBackdrop", "trickplayPreview"],
+      "properties": {
+        "poster": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ratio", "width", "height", "borderWidthPx", "radiusToken"],
+          "properties": {
+            "ratio": { "type": "string", "const": "2:3" },
+            "width": { "type": "integer", "const": 2 },
+            "height": { "type": "integer", "const": 3 },
+            "borderWidthPx": { "type": "integer", "const": 0 },
+            "radiusToken": { "$ref": "#/$defs/radiusTokenRef" }
+          }
+        },
+        "episodeStill": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ratio", "width", "height", "borderWidthPx", "radiusToken"],
+          "properties": {
+            "ratio": { "type": "string", "const": "16:9" },
+            "width": { "type": "integer", "const": 16 },
+            "height": { "type": "integer", "const": 9 },
+            "borderWidthPx": { "type": "integer", "const": 0 },
+            "radiusToken": { "$ref": "#/$defs/radiusTokenRef" }
+          }
+        },
+        "heroBackdrop": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ratio", "width", "height", "fullBleed", "borderWidthPx", "radiusToken"],
+          "properties": {
+            "ratio": { "type": "string", "const": "16:9" },
+            "width": { "type": "integer", "const": 16 },
+            "height": { "type": "integer", "const": 9 },
+            "fullBleed": { "type": "boolean", "const": true },
+            "borderWidthPx": { "type": "integer", "const": 0 },
+            "radiusToken": { "$ref": "#/$defs/radiusTokenRef" }
+          }
+        },
+        "trickplayPreview": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ratio", "width", "height", "widthPx", "borderWidthPx", "radiusToken"],
+          "properties": {
+            "ratio": { "type": "string", "const": "16:9" },
+            "width": { "type": "integer", "const": 16 },
+            "height": { "type": "integer", "const": 9 },
+            "widthPx": { "type": "integer", "minimum": 120, "maximum": 320 },
+            "borderWidthPx": { "type": "integer", "const": 0 },
+            "radiusToken": { "$ref": "#/$defs/radiusTokenRef" }
+          }
+        }
+      }
+    },
+    "icons": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["style", "strokeWidthPx", "forbidUnicodeEmoji", "sizesPx", "recommendedSets"],
+      "properties": {
+        "style": { "type": "string", "const": "outlined-vector" },
+        "strokeWidthPx": { "type": "number", "minimum": 1, "maximum": 3 },
+        "forbidUnicodeEmoji": { "type": "boolean", "const": true },
+        "sizesPx": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["sm", "md", "lg"],
+          "properties": {
+            "sm": { "type": "integer", "minimum": 12, "maximum": 24 },
+            "md": { "type": "integer", "minimum": 16, "maximum": 32 },
+            "lg": { "type": "integer", "minimum": 20, "maximum": 40 }
+          }
+        },
+        "recommendedSets": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["navigation", "viewports"],
+      "properties": {
+        "navigation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "railWidthPx",
+            "mobileBottomBarHeightPx",
+            "mobileBottomBarMarginPx",
+            "minTouchTargetPx",
+            "tvFocusRingWidthPx",
+            "tvFocusRingOffsetPx"
+          ],
+          "properties": {
+            "railWidthPx": { "type": "integer", "minimum": 48, "maximum": 88 },
+            "mobileBottomBarHeightPx": { "type": "integer", "minimum": 48, "maximum": 72 },
+            "mobileBottomBarMarginPx": { "type": "integer", "minimum": 4, "maximum": 24 },
+            "minTouchTargetPx": { "type": "integer", "minimum": 44, "maximum": 64 },
+            "tvFocusRingWidthPx": { "type": "integer", "minimum": 2, "maximum": 4 },
+            "tvFocusRingOffsetPx": { "type": "integer", "minimum": 1, "maximum": 6 }
+          }
+        },
+        "viewports": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mobile", "desktop", "ultrawide", "androidTv"],
+          "properties": {
+            "mobile": { "$ref": "#/$defs/viewportSpec" },
+            "desktop": { "$ref": "#/$defs/viewportSpec" },
+            "ultrawide": { "$ref": "#/$defs/viewportSpec" },
+            "androidTv": { "$ref": "#/$defs/viewportSpec" }
+          }
+        }
+      }
+    },
+    "motion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fastMs",
+        "normalMs",
+        "slowMs",
+        "playerHudAutoHideMs",
+        "toastDurationMs",
+        "easingStandard"
+      ],
+      "properties": {
+        "fastMs": { "type": "integer", "minimum": 50, "maximum": 250 },
+        "normalMs": { "type": "integer", "minimum": 100, "maximum": 400 },
+        "slowMs": { "type": "integer", "minimum": 200, "maximum": 600 },
+        "playerHudAutoHideMs": { "type": "integer", "minimum": 2000, "maximum": 5000 },
+        "toastDurationMs": { "type": "integer", "minimum": 2000, "maximum": 6000 },
+        "easingStandard": { "type": "string", "minLength": 1 }
+      }
+    },
+    "platforms": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["web", "desktop", "android"],
+      "properties": {
+        "web": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["cssVariablePrefix", "colorScheme"],
+          "properties": {
+            "cssVariablePrefix": { "type": "string", "pattern": "^--[a-z0-9-]+-$" },
+            "colorScheme": { "type": "string", "const": "dark" }
+          }
+        },
+        "desktop": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["framework", "colorFormat", "unit"],
+          "properties": {
+            "framework": { "type": "string", "const": "gpui" },
+            "colorFormat": { "type": "string", "const": "rgba-hex" },
+            "unit": { "type": "string", "const": "px" }
+          }
+        },
+        "android": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["framework", "theme", "sizeUnit", "fontUnit", "material3Mapping"],
+          "properties": {
+            "framework": { "type": "string", "const": "compose-material3" },
+            "theme": { "type": "string", "const": "darkColorScheme" },
+            "sizeUnit": { "type": "string", "const": "dp" },
+            "fontUnit": { "type": "string", "const": "sp" },
+            "material3Mapping": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "background",
+                "onBackground",
+                "surface",
+                "onSurface",
+                "surfaceVariant",
+                "onSurfaceVariant",
+                "primary",
+                "onPrimary",
+                "secondary",
+                "onSecondary",
+                "outline",
+                "outlineVariant",
+                "error",
+                "onError"
+              ],
+              "properties": {
+                "background": { "$ref": "#/$defs/tokenPath" },
+                "onBackground": { "$ref": "#/$defs/tokenPath" },
+                "surface": { "$ref": "#/$defs/tokenPath" },
+                "onSurface": { "$ref": "#/$defs/tokenPath" },
+                "surfaceVariant": { "$ref": "#/$defs/tokenPath" },
+                "onSurfaceVariant": { "$ref": "#/$defs/tokenPath" },
+                "primary": { "$ref": "#/$defs/tokenPath" },
+                "onPrimary": { "$ref": "#/$defs/tokenPath" },
+                "secondary": { "$ref": "#/$defs/tokenPath" },
+                "onSecondary": { "$ref": "#/$defs/tokenPath" },
+                "outline": { "$ref": "#/$defs/tokenPath" },
+                "outlineVariant": { "$ref": "#/$defs/tokenPath" },
+                "error": { "$ref": "#/$defs/tokenPath" },
+                "onError": { "$ref": "#/$defs/tokenPath" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

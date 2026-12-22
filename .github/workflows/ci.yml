@@ -7,5 +7,22 @@ on:
   workflow_dispatch:
 
 jobs:
+  design-tokens:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install schema validator
+        run: python3 -m pip install --no-cache-dir jsonschema
+
+      - name: Validate design tokens, contrast, and doc links
+        run: python3 scripts/validate_design_tokens.py
+
   hygiene:
     uses: suyori-project/.github/.github/workflows/reusable-public-hygiene.yml@main

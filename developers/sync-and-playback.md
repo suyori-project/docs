@@ -23,4 +23,4 @@ Playback follows a direct-play and CDN-first model defined in [`playback.proto`]
 3. Audio-only transcoding.
 4. Configurable hardware-accelerated video transcoding (QSV, VA-API, NVENC) as a last resort through optional, independently deployed FFmpeg workers.
 
-Every playback plan returns a structured `FallbackTrace` documenting candidate filtering and why the selected delivery mode was chosen.
+Every playback plan returns a structured `FallbackTrace` documenting candidate filtering and why the selected delivery mode was chosen. Client-side presentation rules — including Title Details vs. playback separation, `ListPlaybackOptions` version selection, and hiding `FallbackTrace` inside a secondary diagnostics menu — are specified in [Design System & UX Standards](../design/README.md).
