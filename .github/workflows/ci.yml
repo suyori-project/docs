@@ -25,4 +25,4 @@ jobs:
         run: python3 scripts/validate_design_tokens.py
 
   hygiene:
-    uses: suyori-project/.github/.github/workflows/reusable-public-hygiene.yml@main
+    uses: suyori-project/.github/.github/workflows/reusable-docs.yml@main
