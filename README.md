@@ -1,21 +1,21 @@
 # Suyori Documentation
 
-> **Pre-alpha status:** Suyori is under active development and not yet ready for production deployment. Current work focuses on delivering a verified end-to-end Anime vertical slice before unpausing broader features. Track live progress on the [Suyori Roadmap](https://github.com/orgs/suyori-project/projects/1).
+Suyori is a self-hosted media platform that separates your personal watch library from where media files live. The v1 wire contracts are frozen at [`contracts v1.0.0`](https://github.com/suyori-project/contracts/releases/tag/v1.0.0), and the core stack, clients, and compatibility suites are verified through automated container and browser checks. Track ongoing releases and open items on the [Suyori Roadmap](https://github.com/orgs/suyori-project/projects/1).
 
-Documentation for [Suyori](https://github.com/suyori-project) users, operators, and plugin or client developers.
+Documentation is organized by audience:
 
 ## For Users
-- [Getting Started](./getting-started.md) — What Suyori does, how libraries are organized, and current component maturity.
+- [Getting Started](./getting-started.md) — Installing and connecting Web, Desktop, and Android/TV clients, playback and shortcuts, tracker sync, Watch Together, and current component maturity.
 
 ## For Operators
-- [Configuration & Deployment](./operators/configuration.md) — Declarative config files, secrets, storage backends, and backups.
-- [Catalogs, SmartViews & Shelves](./operators/smart-views.md) — Customizing discovery and home screens declaratively.
+- [Configuration & Deployment](./operators/configuration.md) — Docker Compose, Kubernetes (Kustomize, Helm, and operator CRDs), declarative YAML configs, secrets, OIDC/SCIM, network isolation, backups, and observability.
+- [Catalogs, SmartViews & Shelves](./operators/smart-views.md) — Defining discovery feeds, reusable queries, and screen layouts declaratively.
 
 ## For Developers & Plugin Authors
-- [Architecture Overview](./developers/architecture.md) — Component boundaries and how services interact.
+- [Architecture Overview](./developers/architecture.md) — Component boundaries, API surfaces, and service interactions.
+- [Writing Plugins](./developers/plugins.md) — Building and conformance-testing plugins in Rust, Go, TypeScript, and Python against `contracts v1.0.0`.
 - [Sync & Playback Design](./developers/sync-and-playback.md) — Library synchronization semantics and playback negotiation.
-- [Design System & UX Standards](./design/README.md) — Shared Dark Cinema design tokens ([`design/tokens.json`](./design/tokens.json)), product UX rules, and multi-viewport visual acceptance criteria.
-- [Writing Plugins](./developers/plugins.md) — Building independent plugins against `suyori-project/contracts`.
+- [Design System & UX Standards](./design/README.md) — Shared Dark Cinema design tokens ([`design/tokens.json`](./design/tokens.json)), UX standards, and multi-viewport acceptance criteria.
 - [Licensing & Releases](./developers/licensing-and-releases.md) — Repository licensing, third-party notices, and release coordination.
 
 For contribution guidelines, see [CONTRIBUTING.md](https://github.com/suyori-project/.github/blob/main/CONTRIBUTING.md).
