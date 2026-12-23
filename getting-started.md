@@ -15,6 +15,24 @@ Anime, TV shows, and movies remain three distinct domains:
 ### Web Client (`client-web`)
 Open your server's web address (for example `http://localhost:3000` in the default Compose setup or your HTTPS origin behind a reverse proxy). The web client auto-detects the same-origin server and presents a single **Sign In** action backed by `HttpOnly`, `SameSite=Lax` session cookies.
 
+In WebGPU-capable browsers, `client-web` plays media through the self-hosted WebGPU playback engine with WebCodecs hardware decoding, client-side Matroska/MP4/WebM/TS container demuxing, lazy-loaded WebAssembly decoders (including HEVC, AV1, AC-3, E-AC-3, TrueHD, and DTS/DTS-HD MA), JASSUB ASS/SSA subtitles with embedded fonts, chapters, multi-audio switching, and HDR/Dolby Vision tone mapping. All streams and assets are delivered through your server's same-origin `/media/` relay, and decoder/shader assets are self-hosted without third-party CDN requests.
+
+When WebGPU is unavailable or fails to initialize, the player automatically falls back to standard HTML5/MSE playback (and server-side remux/transcode when enabled by your operator).
+
+#### Shader Presets
+When the WebGPU player is active, open the player's settings menu to choose an upscaling or post-processing shader preset. Shaders load lazily on demand:
+
+| Preset | Purpose |
+|---|---|
+| Off | Native output with no extra shader passes |
+| Anime4K Balanced | Moderate line restoration and upscaling for animation |
+| Anime4K Ultra | Higher-quality multi-pass upscaling for animation (higher GPU cost) |
+| Smart Upscale | General-purpose edge-aware upscaling |
+| Adaptive Sharpen | Subtle adaptive sharpening without upscaling |
+| High-Quality Scaling | Catmull-Rom resampling |
+| Light Sharpen | Lightweight sharpening pass |
+| Smooth Motion | Frame smoothing pass |
+
 ### Desktop Client (`client-desktop`)
 The native player runs on Linux Wayland and Windows and composites `libmpv` frames directly inside the GPU scene graph (Wayland DMA-BUF / Vulkan opaque-FD on Linux, shared Direct3D 11 on Windows).
 
@@ -34,7 +52,9 @@ Android playback uses Media3 with device decoders, WebVTT/SRT and basic ASS/SSA 
 ## Browsing & Playback
 
 - **Title Details vs. playback:** Clicking any poster card opens Title Details so you can inspect metadata, episode grids, and related entries without starting a stream.
-- **1-click playback vs. Stream Selector:** Clicking Play, Resume, or an episode launches the highest-ranked compatible stream by default. If your profile sets stream selection to always choose, the Stream Selector opens first. You can also open **Versions** on any episode row or inside the player to compare available releases (resolution, HDR/DV, cached state, audio/subtitle tracks, size, and bitrate).
+- **Mode-aware Play & Versions:** Under **Profile Settings**, choose how Play, Resume, and episode clicks behave:
+  - **Auto-play best match** (default): Clicking Play, Resume, or an episode launches the highest-ranked compatible stream immediately. A compact split-chevron next to the hero Play pill, plus **Versions** in each episode's menu and the player HUD, lets you pick a specific release on demand.
+  - **Always choose**: Clicking Play, Resume, or an episode opens the **Stream Selector** directly so you can compare available releases (resolution, HDR/DV, cached state, audio/subtitle tracks, size, and bitrate) before playback starts. Redundant standalone Versions buttons are hidden in this mode.
 - **Cinema Player HUD:** Controls auto-hide during playback and reappear on pointer movement, key press, D-pad input, or pause. Timeline markers highlight chapters and AniSkip intro/outro segments with floating Skip Intro / Skip Outro pills and Up Next cards. Technical delivery details (including `FallbackTrace`) live inside **Stats for Nerds** in the player's settings menu.
 
 ### Keyboard Shortcuts
@@ -68,7 +88,7 @@ Status below reflects automated CI, container/browser E2E suites in [`suyori-pro
 |---|---|---|---|
 | Wire Contracts | [`contracts`](https://github.com/suyori-project/contracts) | Frozen (`v1.0.0`) | `v1.0.0` tagged with strict `buf breaking` compatibility enforcement. |
 | Official SDKs | [`sdk-rust`](https://github.com/suyori-project/sdk-rust), [`sdk-go`](https://github.com/suyori-project/sdk-go), [`sdk-ts`](https://github.com/suyori-project/sdk-ts), [`sdk-python`](https://github.com/suyori-project/sdk-python) | Ready / Alpha (`0.x`) | `sdk-rust` powers core and official Rust plugins. Go, TS, and Python SDKs pass unit, binary `application/proto` + JSON wire, and conformance tests in CI; see [Writing Plugins](./developers/plugins.md) for current coverage. |
-| Core Runtime | [`core`](https://github.com/suyori-project/core), [`plugin-runner`](https://github.com/suyori-project/plugin-runner), [`ops-ui`](https://github.com/suyori-project/ops-ui), [`cli`](https://github.com/suyori-project/cli), [`deploy`](https://github.com/suyori-project/deploy) | Verified (E2E) | Verified across multi-replica HA Compose, Chromium/Firefox playback, ecosystem, parity, provisioning, portability restore, and kind cluster suites. |
+| Core Runtime | [`core`](https://github.com/suyori-project/core), [`media-relay`](https://github.com/suyori-project/media-relay), [`plugin-runner`](https://github.com/suyori-project/plugin-runner), [`ops-ui`](https://github.com/suyori-project/ops-ui), [`cli`](https://github.com/suyori-project/cli), [`deploy`](https://github.com/suyori-project/deploy) | Verified (E2E) | Verified across multi-replica HA Compose, Chromium/Firefox playback, ecosystem, parity, provisioning, portability restore, and kind cluster suites. `media-relay` passes unit and container E2E checks for stateless `/media/` streaming, revocation, and renewal. |
 | Viewer Clients | [`client-core`](https://github.com/suyori-project/client-core), [`client-web`](https://github.com/suyori-project/client-web), [`client-desktop`](https://github.com/suyori-project/client-desktop), [`client-android`](https://github.com/suyori-project/client-android) | Verified (E2E) / Pre-alpha | `client-web` passes full browser and multi-viewport visual E2E. `client-desktop` passes Wayland/D3D11 zero-copy compositor probes and native E2E. `client-android` passes capability export in native E2E; on-device Android TV/phone playback remains pre-alpha. |
 | Optional Workers & Bridges | [`worker-ffmpeg`](https://github.com/suyori-project/worker-ffmpeg), [`bridge-jellyfin`](https://github.com/suyori-project/bridge-jellyfin), [`bridge-webdav`](https://github.com/suyori-project/bridge-webdav), [`operator`](https://github.com/suyori-project/operator) | Verified (E2E) / Pre-alpha | Worker remux/audio conversion, outage recovery, Jellyfin/rclone interop, and operator `kind` reconciliation tests pass. Operator API (`v1alpha1`) remains pre-alpha; plan separate multi-node production checks. |
 | Identity, Library & Metadata Plugins | `plugin-identity-oidc`, `plugin-library-{anilist,mal,simkl,trakt}`, `plugin-metadata-{anilist,anidb,tmdb,tvdb}`, `plugin-mapping-ids` | Verified (E2E) | Covered by `ecosystem`, `playback`, and `provisioning` E2E suites using isolated protocol fixtures and TLS callbacks. |

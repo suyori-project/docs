@@ -157,9 +157,27 @@ with PluginServer(plugin, host="127.0.0.1", port=0) as server:
     assert_plugin_conformance(server.base_url, use_proto=True)
 ```
 
+## Capability Declarations (`v1.1`)
+
+Additive `v1.1` fields let plugins declare identity namespaces, hash algorithms, and scoping rules so Core stays completely provider-agnostic without hardcoded alias tables or plugin-ID assumptions:
+
+| Message / Field | Purpose |
+|---|---|
+| `LibraryCapabilities.native_id_provider` | Primary external ID namespace owned by a library/tracker plugin |
+| `LibraryCapabilities.supported_id_providers` | External ID namespaces accepted by the library plugin |
+| `MetadataCapabilities.native_id_provider` | Primary external ID namespace owned by a metadata plugin |
+| `RecommendationCapabilities.supported_seed_id_providers` | External ID namespaces accepted as recommendation seeds |
+| `SubtitleCapabilities.supported_hash_algorithms` | File hash algorithms accepted in `SearchSubtitlesRequest.file_hashes` |
+| `ExternalId.globally_unique_episode_id` | Marks episode IDs that are globally unique across entries rather than entry-scoped |
+
+Human-readable display names are surfaced via `TrackerLinkSummary.plugin_display_name` and `SyncConflict.plugin_display_name`. Client playback capabilities add `supports_webgpu`, `supplemental_video_codecs`, `supplemental_audio_codecs`, `supported_subtitle_renderers`, and `supports_tone_mapping` on `ClientCapabilities`. See [`suyori-project/contracts` `CHANGELOG.md`](https://github.com/suyori-project/contracts/blob/main/CHANGELOG.md) and the authoritative `.proto` definitions for exact field numbers and types.
+
+`SourceCapabilities.supports_direct_redirect` and `ResolveStreamRequest.prefer_direct_redirect` are deprecated in `v1.1`; Core delivers all streams and assets through `media-relay` (`DELIVERY_MODE_DIRECT_STREAM`).
+
 ## Authoring Practices
 
 - Keep plugins thin: translate external protocols into canonical contract messages and report accurate capability flags rather than implementing sync, ranking, or retry policies locally.
+- Follow provider-agnostic conformance rules: never expect Core, `media-relay`, `worker-ffmpeg`, or clients to recognize concrete plugin IDs, strip ID prefixes, or allowlist provider CDN domains. Declare supported ID namespaces, hash algorithms, and human-readable display names directly through contract capabilities.
 - Load credentials from mounted `file://` secrets and verify TLS certificates strictly.
 - Declare minimal egress hosts in `GetManifest` so operators can enforce narrow network policies.
 - Verify real upstream payload schemas, pagination, rate-limit/`Retry-After` handling, error codes, and declared category RPCs in automated tests before releasing.
